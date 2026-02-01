@@ -1,4 +1,4 @@
-<canvas id="bg" style="background-color: #000"></canvas>
+<canvas id="bg" style="background-color: #000810"></canvas>
 <canvas id="logo3d"></canvas>
 
 <!-- Play Button - Estilo reproductor -->
@@ -31,6 +31,12 @@
 <!-- Zona de hover para mostrar controles -->
 <div class="audio-hover-zone" id="audioHoverZone"></div>
 
+<!-- Countdown message before play -->
+<div id="startCountdown" class="start-countdown">
+  <div class="countdown-key">SPACE</div>
+  <div class="countdown-text">= play/pause</div>
+</div>
+
 <!-- Audio Controls (aparece cuando está reproduciendo) -->
 <div id="audioControls">
   <button id="pauseBtn" class="control-btn">
@@ -50,12 +56,385 @@
   </div>
 </div>
 
+<!-- Zona de hover para mostrar panel de controles -->
+<div class="panel-hover-zone" id="panelHoverZone"></div>
+
 <!-- VHS Filter Overlay -->
 <div class="vhs-overlay">
   <div class="vhs-scanlines"></div>
   <div class="vhs-noise"></div>
   <div class="vhs-vignette"></div>
 </div>
+
+<!-- Control Panel -->
+<div id="controlPanel">
+  <div class="panel-header">
+    <span class="panel-title">⚙️ CONTROLS</span>
+    <button id="togglePanel" class="toggle-btn">◀</button>
+  </div>
+  <div class="panel-content">
+    <!-- Colors Section -->
+    <div class="control-section">
+      <div class="section-title">COLORS</div>
+
+      <div class="control-group">
+        <label>Background</label>
+        <input type="color" id="bgColor" value="#000810" />
+      </div>
+
+      <div class="control-group">
+        <label>Stars Color</label>
+        <input type="color" id="nebulaColor" value="#88ccff" />
+      </div>
+
+      <div class="control-group">
+        <label>Particles Color 1</label>
+        <input type="color" id="particleColor1" value="#0088ff" />
+      </div>
+
+      <div class="control-group">
+        <label>Particles Color 2</label>
+        <input type="color" id="particleColor2" value="#00ffcc" />
+      </div>
+
+      <div class="control-group">
+        <label>Flash Color</label>
+        <input type="color" id="flashColor" value="#004488" />
+      </div>
+    </div>
+
+    <!-- Glow Section -->
+    <div class="control-section">
+      <div class="section-title">GLOW</div>
+
+      <div class="control-group">
+        <label>Stars Glow</label>
+        <input
+          type="range"
+          id="nebulaGlow"
+          min="0"
+          max="2"
+          step="0.1"
+          value="1.3"
+        />
+        <span class="value-display" id="nebulaGlowVal">1.3</span>
+      </div>
+
+      <div class="control-group">
+        <label>Particles Glow</label>
+        <input
+          type="range"
+          id="particleGlow"
+          min="1"
+          max="20"
+          step="0.5"
+          value="6"
+        />
+        <span class="value-display" id="particleGlowVal">6.0</span>
+      </div>
+
+      <div class="control-group">
+        <label>Logo Glow</label>
+        <input
+          type="range"
+          id="logoGlow"
+          min="0"
+          max="50"
+          step="1"
+          value="10"
+        />
+        <span class="value-display" id="logoGlowVal">10</span>
+      </div>
+    </div>
+
+    <!-- Speed & Movement Section -->
+    <div class="control-section">
+      <div class="section-title">MOVEMENT</div>
+
+      <div class="control-group">
+        <label>Stars Speed</label>
+        <input
+          type="range"
+          id="nebulaSpeed"
+          min="0"
+          max="2"
+          step="0.05"
+          value="0.2"
+        />
+        <span class="value-display" id="nebulaSpeedVal">0.20</span>
+      </div>
+
+      <div class="control-group">
+        <label>Particles Speed</label>
+        <input
+          type="range"
+          id="particleSpeed"
+          min="0.5"
+          max="5"
+          step="0.1"
+          value="1.8"
+        />
+        <span class="value-display" id="particleSpeedVal">1.8</span>
+      </div>
+
+      <div class="control-group">
+        <label>Logo Rotation</label>
+        <input
+          type="range"
+          id="logoRotation"
+          min="0"
+          max="2"
+          step="0.1"
+          value="0.8"
+        />
+        <span class="value-display" id="logoRotationVal">0.8</span>
+      </div>
+
+      <div class="control-group">
+        <label>Logo Reactivity</label>
+        <input
+          type="range"
+          id="logoReactivity"
+          min="0"
+          max="2"
+          step="0.1"
+          value="1"
+        />
+        <span class="value-display" id="logoReactivityVal">1.0</span>
+      </div>
+
+      <div class="control-group">
+        <label>Logo Size</label>
+        <input
+          type="range"
+          id="logoSize"
+          min="0.3"
+          max="2"
+          step="0.1"
+          value="1"
+        />
+        <span class="value-display" id="logoSizeVal">1.0</span>
+      </div>
+    </div>
+
+    <!-- Particles Section -->
+    <div class="control-section">
+      <div class="section-title">PARTICLES</div>
+
+      <div class="control-group">
+        <label>Stars Count</label>
+        <input
+          type="range"
+          id="nebulaCount"
+          min="50"
+          max="400"
+          step="10"
+          value="120"
+        />
+        <span class="value-display" id="nebulaCountVal">120</span>
+      </div>
+
+      <div class="control-group">
+        <label>Particles Count</label>
+        <input
+          type="range"
+          id="particleCount"
+          min="20"
+          max="150"
+          step="5"
+          value="50"
+        />
+        <span class="value-display" id="particleCountVal">50</span>
+      </div>
+
+      <div class="control-group">
+        <label>Particle Size</label>
+        <input
+          type="range"
+          id="particleSize"
+          min="0.5"
+          max="3"
+          step="0.1"
+          value="1.3"
+        />
+        <span class="value-display" id="particleSizeVal">1.3</span>
+      </div>
+    </div>
+
+    <!-- Effects Section -->
+    <div class="control-section">
+      <div class="section-title">EFFECTS</div>
+
+      <div class="control-group">
+        <label>VHS Intensity</label>
+        <input
+          type="range"
+          id="vhsIntensity"
+          min="0"
+          max="2"
+          step="0.1"
+          value="0.6"
+        />
+        <span class="value-display" id="vhsIntensityVal">0.6</span>
+      </div>
+
+      <div class="control-group">
+        <label>Flash Intensity</label>
+        <input
+          type="range"
+          id="flashIntensity"
+          min="0"
+          max="2"
+          step="0.1"
+          value="0.5"
+        />
+        <span class="value-display" id="flashIntensityVal">0.5</span>
+      </div>
+
+      <div class="control-group">
+        <label>Mouse Repel</label>
+        <input
+          type="range"
+          id="mouseRepel"
+          min="50"
+          max="300"
+          step="10"
+          value="200"
+        />
+        <span class="value-display" id="mouseRepelVal">200</span>
+      </div>
+    </div>
+
+    <!-- Audio Reactivity Section -->
+    <div class="control-section">
+      <div class="section-title">AUDIO REACTIVITY</div>
+
+      <div class="control-group">
+        <label>Bass Sensitivity</label>
+        <input
+          type="range"
+          id="bassSensitivity"
+          min="0"
+          max="3"
+          step="0.1"
+          value="0.7"
+        />
+        <span class="value-display" id="bassSensitivityVal">0.7</span>
+      </div>
+
+      <div class="control-group">
+        <label>High Sensitivity</label>
+        <input
+          type="range"
+          id="highSensitivity"
+          min="0"
+          max="3"
+          step="0.1"
+          value="0.9"
+        />
+        <span class="value-display" id="highSensitivityVal">0.9</span>
+      </div>
+    </div>
+
+    <!-- Preset Buttons -->
+    <div class="control-section">
+      <div class="section-title">PRESETS</div>
+      <div class="preset-buttons">
+        <button class="preset-btn" data-preset="ocean">Ocean</button>
+        <button class="preset-btn" data-preset="fire">Fire</button>
+        <button class="preset-btn" data-preset="matrix">Matrix</button>
+        <button class="preset-btn" data-preset="synthwave">Synthwave</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Global Configuration -->
+<script>
+  // Configuración global del visualizador - Ocean preset por defecto
+  window.visualConfig = {
+    // Colors
+    bgColor: "#000810",
+    nebulaColor: "#88ccff",
+    particleColors: [
+      "#0088ff",
+      "#00aaee",
+      "#00bbdd",
+      "#00cccc",
+      "#00ddbb",
+      "#00eeaa",
+      "#00ff99",
+      "#00ffcc",
+    ],
+    flashColor: "#004488",
+
+    // Glow
+    nebulaGlow: 1.3,
+    particleGlow: 6,
+    logoGlow: 10,
+
+    // Movement
+    nebulaSpeedX: 0.2,
+    nebulaSpeedY: 0.1,
+    particleSpeed: 1.8,
+    logoRotation: 0.8,
+    logoReactivity: 1.0,
+    logoSize: 1.0,
+
+    // Particles
+    nebulaCount: 120,
+    particleCount: 50,
+    particleSize: 1.3,
+
+    // Effects
+    vhsIntensity: 0.6,
+    flashIntensity: 0.5,
+    mouseRepel: 200,
+
+    // Audio Reactivity
+    bassSensitivity: 0.7,
+    highSensitivity: 0.9,
+  };
+
+  // Función para regenerar colores de partículas
+  window.regenerateParticleColors = function (color1, color2) {
+    // Generar variaciones entre los dos colores
+    const c1 = hexToRgb(color1);
+    const c2 = hexToRgb(color2);
+
+    window.visualConfig.particleColors = [];
+    for (let i = 0; i < 8; i++) {
+      const t = i / 7;
+      const r = Math.round(c1.r + (c2.r - c1.r) * t);
+      const g = Math.round(c1.g + (c2.g - c1.g) * t);
+      const b = Math.round(c1.b + (c2.b - c1.b) * t);
+      window.visualConfig.particleColors.push(rgbToHex(r, g, b));
+    }
+  };
+
+  function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result
+      ? {
+          r: parseInt(result[1], 16),
+          g: parseInt(result[2], 16),
+          b: parseInt(result[3], 16),
+        }
+      : { r: 0, g: 0, b: 0 };
+  }
+
+  function rgbToHex(r, g, b) {
+    return (
+      "#" +
+      [r, g, b]
+        .map((x) => {
+          const hex = x.toString(16);
+          return hex.length === 1 ? "0" + hex : hex;
+        })
+        .join("")
+    );
+  }
+</script>
 
 <!-- Audio System -->
 <script>
@@ -91,7 +470,9 @@
       const missing = [];
       if (!uploadedAudioUrl) missing.push("audio");
       if (!uploadedLogoUrl) missing.push("logo");
-      playButton.querySelector(".player-text").textContent = `Upload ${missing.join(" & ")} first`;
+      playButton.querySelector(
+        ".player-text"
+      ).textContent = `Upload ${missing.join(" & ")} first`;
     }
   }
 
@@ -123,7 +504,8 @@
   });
 
   // Drag and drop para audio
-  const audioLabel = audioFileInput.parentElement.querySelector(".upload-label");
+  const audioLabel =
+    audioFileInput.parentElement.querySelector(".upload-label");
   audioLabel.addEventListener("dragover", (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -181,7 +563,9 @@
       uploadBox.classList.add("hidden");
 
       // Disparar evento para que Three.js cargue el logo
-      window.dispatchEvent(new CustomEvent("loadLogo", { detail: uploadedLogoUrl }));
+      window.dispatchEvent(
+        new CustomEvent("loadLogo", { detail: uploadedLogoUrl })
+      );
 
       // Crear contexto de audio
       audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -192,6 +576,7 @@
       audio = new Audio(uploadedAudioUrl);
       audio.preload = "auto";
       audio.loop = true;
+      window.audio = audio; // Expose globally for spacebar control
 
       // Esperar a que el audio esté listo
       await new Promise((resolve) => {
@@ -203,14 +588,32 @@
       source.connect(analyser);
       analyser.connect(audioContext.destination);
 
-      await audio.play();
-      window.audioData.isPlaying = true;
-
-      // Mostrar controles
+      // Mostrar controles y panel durante la cuenta regresiva
       const controls = document.getElementById("audioControls");
       const hoverZone = document.getElementById("audioHoverZone");
+      const panel = document.getElementById("controlPanel");
+      const startCountdown = document.getElementById("startCountdown");
+
       controls.classList.add("visible");
       hoverZone.classList.add("visible");
+
+      // Mostrar los controles, panel y mensaje durante 3 segundos
+      controls.classList.add("show");
+      panel.classList.add("visible");
+      startCountdown.classList.add("visible");
+
+      // Esperar 3 segundos antes de iniciar la música
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      // Ocultar mensaje y paneles
+      startCountdown.classList.remove("visible");
+      controls.classList.remove("show");
+      panel.classList.remove("visible");
+
+      // Iniciar reproducción
+      await audio.play();
+      window.audioData.isPlaying = true;
+      document.body.classList.add("playing-mode");
 
       // Mostrar controles al hacer hover en la zona inferior
       hoverZone.addEventListener("mouseenter", () => {
@@ -320,16 +723,19 @@
       const sampleRate = audioContext.sampleRate;
       const binSize = sampleRate / analyser.fftSize;
 
-      const bassCutoff = 150;
-      const midCutoff = 2000;
+      // Rangos de frecuencia ajustados para mejor detección del kick
+      const bassStartHz = 100; // Inicio del rango de bass (Hz)
+      const bassEndHz = 250; // Fin del rango de bass (Hz) - captura el kick
+      const midEndHz = 2000; // Fin del rango de mids (Hz)
 
-      const bassEndBin = Math.round(bassCutoff / binSize);
-      const midEndBin = Math.round(midCutoff / binSize);
+      const bassStartBin = Math.round(bassStartHz / binSize);
+      const bassEndBin = Math.round(bassEndHz / binSize);
+      const midEndBin = Math.round(midEndHz / binSize);
 
       console.log(
         `Audio: ${sampleRate}Hz, bin=${binSize.toFixed(
           1
-        )}Hz, bass=0-${bassEndBin}, mid=${bassEndBin}-${midEndBin}`
+        )}Hz, bass=${bassStartBin}-${bassEndBin} (${bassStartHz}-${bassEndHz}Hz), mid=${bassEndBin}-${midEndBin}`
       );
 
       // Analizar audio en cada frame
@@ -340,7 +746,8 @@
 
         analyser.getByteFrequencyData(dataArray);
 
-        const bassRange = dataArray.slice(0, bassEndBin);
+        // Bass: 100-250 Hz (rango del kick)
+        const bassRange = dataArray.slice(bassStartBin, bassEndBin);
         const midRange = dataArray.slice(bassEndBin, midEndBin);
         const highRange = dataArray.slice(midEndBin);
 
@@ -354,7 +761,33 @@
           dataArray.reduce((a, b) => a + b, 0) / dataArray.length / 255;
       }
       analyzeAudio();
+
+      // Spacebar play/pause support
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && window.audio) {
+          e.preventDefault();
+          togglePlayPause();
+        }
+      });
     });
+
+  // Toggle play/pause function
+  function togglePlayPause() {
+    const pauseBtn = document.getElementById("pauseBtn");
+    if (window.audio) {
+      if (window.audio.paused) {
+        window.audio.play();
+        if (pauseBtn) pauseBtn.classList.remove("paused");
+        window.audioData.isPlaying = true;
+        document.body.classList.add("playing-mode");
+      } else {
+        window.audio.pause();
+        if (pauseBtn) pauseBtn.classList.add("paused");
+        window.audioData.isPlaying = false;
+        document.body.classList.remove("playing-mode");
+      }
+    }
+  }
 </script>
 
 <style>
@@ -379,15 +812,19 @@
     border: 2px solid rgba(139, 0, 0, 0.5);
     border-radius: 50%;
     animation: pulse-ring 2s ease-out infinite;
+    /* Centrar sobre el player-circle (140px ring sobre 120px circle) */
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   @keyframes pulse-ring {
     0% {
-      transform: scale(1);
+      transform: translateX(-50%) scale(1);
       opacity: 1;
     }
     100% {
-      transform: scale(1.5);
+      transform: translateX(-50%) scale(1.5);
       opacity: 0;
     }
   }
@@ -435,6 +872,7 @@
     opacity: 0.8;
     transition: all 0.3s;
   }
+
   #playButton:hover .player-text {
     color: #ff0000;
     opacity: 1;
@@ -699,6 +1137,308 @@
     box-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
   }
 
+  /* Hide cursor when playing */
+  body.playing-mode {
+    cursor: none;
+  }
+
+  body.playing-mode * {
+    cursor: none;
+  }
+
+  /* Show cursor when hovering over control panel */
+  body.playing-mode #controlPanel,
+  body.playing-mode #controlPanel *,
+  body.playing-mode .panel-hover-zone {
+    cursor: auto !important;
+  }
+
+  /* Start countdown message */
+  .start-countdown {
+    position: fixed;
+    top: 70%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    z-index: 250;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 15px 30px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 136, 255, 0.4);
+    font-family: "Courier New", monospace;
+    color: #fff;
+    box-shadow: 0 0 25px rgba(0, 136, 255, 0.2);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .start-countdown.visible {
+    display: flex;
+    opacity: 1;
+  }
+
+  .start-countdown .countdown-key {
+    font-size: 14px;
+    font-weight: bold;
+    color: #0088ff;
+    background: rgba(0, 136, 255, 0.15);
+    padding: 6px 15px;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 136, 255, 0.4);
+    letter-spacing: 2px;
+  }
+
+  .start-countdown .countdown-text {
+    font-size: 11px;
+    color: #88ccff;
+    letter-spacing: 1px;
+  }
+
+  /* Zona de hover en el borde derecho para mostrar el panel */
+  .panel-hover-zone {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 30px;
+    height: 100%;
+    z-index: 299;
+  }
+
+  /* Control Panel Styles */
+  #controlPanel {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%) translateX(100%);
+    z-index: 300;
+    background: rgba(10, 10, 10, 0.95);
+    border: 1px solid rgba(139, 0, 0, 0.5);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    font-family: "Courier New", monospace;
+    color: #ccc;
+    transition: transform 0.3s ease;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Estado visible del panel */
+  #controlPanel.visible {
+    transform: translateY(-50%) translateX(0);
+  }
+
+  /* Cuando está colapsado y oculto */
+  #controlPanel.collapsed {
+    transform: translateY(-50%) translateX(100%);
+  }
+
+  /* Colapsado pero visible */
+  #controlPanel.collapsed.visible {
+    transform: translateY(-50%) translateX(0);
+  }
+
+  /* Ocultar contenido cuando está colapsado */
+  #controlPanel.collapsed .panel-content {
+    display: none;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid rgba(139, 0, 0, 0.3);
+    background: rgba(20, 10, 10, 0.9);
+    border-radius: 12px 0 0 0;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #8b0000;
+    text-transform: uppercase;
+  }
+
+  .toggle-btn {
+    background: none;
+    border: 1px solid #8b0000;
+    color: #8b0000;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toggle-btn:hover {
+    background: rgba(139, 0, 0, 0.2);
+    border-color: #ff0000;
+    color: #ff0000;
+  }
+
+  #controlPanel.collapsed .toggle-btn {
+    transform: rotate(180deg);
+  }
+
+  .panel-content {
+    padding: 10px 15px;
+    overflow-y: auto;
+    max-height: calc(90vh - 50px);
+    width: 220px;
+  }
+
+  .panel-content::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .panel-content::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .panel-content::-webkit-scrollbar-thumb {
+    background: rgba(139, 0, 0, 0.5);
+    border-radius: 3px;
+  }
+
+  .panel-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 0, 0, 0.8);
+  }
+
+  .control-section {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(139, 0, 0, 0.2);
+  }
+
+  .control-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .section-title {
+    font-size: 9px;
+    color: #ff4444;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+
+  .control-group label {
+    font-size: 10px;
+    color: #888;
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .control-group input[type="color"] {
+    width: 30px;
+    height: 24px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background: #111;
+    cursor: pointer;
+    padding: 2px;
+  }
+
+  .control-group input[type="color"]:hover {
+    border-color: #8b0000;
+  }
+
+  .control-group input[type="range"] {
+    flex: 1;
+    min-width: 80px;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(to right, #333, #555);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  .control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #8b0000;
+    cursor: pointer;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
+    transition: all 0.2s;
+  }
+
+  .control-group input[type="range"]::-webkit-slider-thumb:hover {
+    background: #ff0000;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+    transform: scale(1.1);
+  }
+
+  .control-group input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #8b0000;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
+  }
+
+  .value-display {
+    font-size: 9px;
+    color: #666;
+    min-width: 30px;
+    text-align: right;
+  }
+
+  .preset-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 6px 8px;
+    font-size: 9px;
+    font-family: "Courier New", monospace;
+    background: rgba(20, 20, 20, 0.8);
+    border: 1px solid #444;
+    color: #888;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .preset-btn:hover {
+    border-color: #8b0000;
+    color: #ff0000;
+    background: rgba(139, 0, 0, 0.1);
+  }
+
+  .preset-btn:active {
+    background: rgba(139, 0, 0, 0.3);
+  }
+
   #logo3d {
     position: fixed;
     top: 0;
@@ -858,9 +1598,9 @@
     scene.add(logoGroup);
 
     // Escuchar evento para cargar el logo subido
-    window.addEventListener("loadLogo", function(e) {
+    window.addEventListener("loadLogo", function (e) {
       const logoUrl = e.detail;
-      
+
       const img = new Image();
       img.onload = function () {
         const logoTexture = new THREE.Texture(img);
@@ -894,37 +1634,112 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      time += 0.01;
+      const config = window.visualConfig;
+      const rotationMult = config.logoRotation;
+      const reactivityMult = config.logoReactivity;
 
-      const bass = window.audioData ? window.audioData.bass : 0;
-      const mid = window.audioData ? window.audioData.mid : 0;
+      // Si rotation es 0, el logo queda completamente fijo
+      if (rotationMult === 0) {
+        logoGroup.rotation.x = 0;
+        logoGroup.rotation.y = 0;
+        logoGroup.rotation.z = 0;
+        logoGroup.position.x = 0;
+        logoGroup.position.y = 0;
+        const baseSize = config.logoSize;
+        logoGroup.scale.set(baseSize, baseSize, baseSize);
 
-      // Balanceo suave en Y (de lado a lado) + reacción a bajos
-      logoGroup.rotation.y = Math.sin(time * 0.6) * 0.4 + bass * 0.3;
+        // Solo actualizar glow base
+        const baseGlow = config.logoGlow;
+        const flashColor = config.flashColor;
+        const r = parseInt(flashColor.slice(1, 3), 16);
+        const g = parseInt(flashColor.slice(3, 5), 16);
+        const b = parseInt(flashColor.slice(5, 7), 16);
+        logoCanvas.style.filter = `
+          drop-shadow(0 0 ${baseGlow}px rgba(${r}, ${g}, ${b}, 0.5))
+          drop-shadow(0 0 ${baseGlow * 2}px rgba(${Math.floor(
+          r * 0.7
+        )}, ${Math.floor(g * 0.7)}, ${Math.floor(b * 0.7)}, 0.3))
+        `;
 
-      // Balanceo suave en X (arriba/abajo) + reacción a medios
-      logoGroup.rotation.x = Math.sin(time * 0.4) * 0.15 + mid * 0.2;
+        renderer.render(scene, camera);
+        return;
+      }
 
-      // Flotación vertical + pulso con bajos
-      logoGroup.position.y = Math.sin(time * 0.8) * 0.12;
+      time += 0.01 * rotationMult;
 
-      // Escala que pulsa con los bajos
-      const scale = 1 + bass * 0.15;
+      // Obtener datos de audio separados
+      const bassSens = config.bassSensitivity;
+      const highSens = config.highSensitivity;
+
+      // Normalizar bass - detectar picos del kick
+      const rawBass = window.audioData ? window.audioData.bass : 0;
+      const bassMin = 0.75; // normalized=0 cuando raw=0.75
+      const bassMax = 0.95; // normalized=1 cuando raw=0.95
+      const normalizedBass = Math.max(
+        0,
+        Math.min(1, (rawBass - bassMin) / (bassMax - bassMin))
+      );
+
+      // Log para debug - abre la consola del navegador (F12) para ver los valores
+      if (Math.random() < 0.05) {
+        // Solo 5% de los frames para no saturar
+        console.log(
+          `Bass: raw=${rawBass.toFixed(3)} normalized=${normalizedBass.toFixed(
+            3
+          )}`
+        );
+      }
+
+      // Sin curva exponencial - respuesta más directa
+      const bass = normalizedBass * bassSens * reactivityMult;
+
+      const high = window.audioData
+        ? window.audioData.high * highSens * reactivityMult
+        : 0;
+
+      // === ROTACIÓN controlada por HIGH (agudos) ===
+      // Balanceo suave en Y (de lado a lado) + reacción a agudos
+      logoGroup.rotation.y =
+        Math.sin(time * 0.6) * 0.4 * rotationMult + high * 0.6;
+
+      // Balanceo suave en X (arriba/abajo) + reacción a agudos
+      logoGroup.rotation.x =
+        Math.sin(time * 0.4) * 0.15 * rotationMult + high * 0.4;
+
+      // Rotación en Z también reacciona a agudos (efecto extra)
+      logoGroup.rotation.z = high * 0.15;
+
+      // Flotación vertical (movimiento base)
+      logoGroup.position.y = Math.sin(time * 0.8) * 0.12 * rotationMult;
+
+      // Balanceo horizontal (movimiento base)
+      logoGroup.position.x = Math.sin(time * 0.5) * 0.15 * rotationMult;
+
+      // === ESCALA controlada por BASS (graves) ===
+      const baseSize = config.logoSize;
+      const scale = baseSize * (1 + bass * 0.35);
       logoGroup.scale.set(scale, scale, scale);
 
-      // Balanceo horizontal
-      logoGroup.position.x = Math.sin(time * 0.5) * 0.15;
+      // Actualizar glow del logo según bajos y configuración
+      const baseGlow = config.logoGlow;
+      const glowIntensity = baseGlow + bass * 25;
 
-      // Actualizar glow del logo según bajos (rojo oscuro)
-      const glowIntensity = 8 + bass * 25;
+      // Obtener color de flash para el glow del logo
+      const flashColor = config.flashColor;
+      const r = parseInt(flashColor.slice(1, 3), 16);
+      const g = parseInt(flashColor.slice(3, 5), 16);
+      const b = parseInt(flashColor.slice(5, 7), 16);
+
       logoCanvas.style.filter = `
-      drop-shadow(0 0 ${glowIntensity}px rgba(139, 0, 0, ${0.5 + bass * 0.5}))
-      drop-shadow(0 0 ${glowIntensity * 2}px rgba(100, 0, 0, ${
-        0.3 + bass * 0.4
+      drop-shadow(0 0 ${glowIntensity}px rgba(${r}, ${g}, ${b}, ${
+        0.5 + bass * 0.5
       }))
-      drop-shadow(0 0 ${glowIntensity * 4}px rgba(80, 0, 0, ${
-        0.2 + bass * 0.3
-      }))
+      drop-shadow(0 0 ${glowIntensity * 2}px rgba(${Math.floor(
+        r * 0.7
+      )}, ${Math.floor(g * 0.7)}, ${Math.floor(b * 0.7)}, ${0.3 + bass * 0.4}))
+      drop-shadow(0 0 ${glowIntensity * 4}px rgba(${Math.floor(
+        r * 0.5
+      )}, ${Math.floor(g * 0.5)}, ${Math.floor(b * 0.5)}, ${0.2 + bass * 0.3}))
     `;
 
       renderer.render(scene, camera);
@@ -955,6 +1770,9 @@
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Limpiar canvas completamente con el color de fondo
+    ctx.fillStyle = window.visualConfig.bgColor;
+    ctx.fillRect(0, 0, w, h);
   }
   window.addEventListener("resize", resize);
   resize();
@@ -967,7 +1785,6 @@
   // posición del mouse
   let mouseX = -1000;
   let mouseY = -1000;
-  const mouseRadius = 150; // radio de influencia del mouse
 
   document.addEventListener("mousemove", (e) => {
     mouseX = e.clientX;
@@ -979,60 +1796,96 @@
     mouseY = -1000;
   });
 
-  const colors = [
-    "#0066ff", // azul brillante
-    "#0044cc", // azul medio
-    "#0033aa", // azul oscuro
-    "#00aaff", // azul celeste
-    "#0088dd", // azul cielo
-    "#1a1aff", // azul eléctrico
-    "#4169e1", // azul royal
-    "#6495ed", // azul claro
-  ];
+  const config = window.visualConfig;
 
-  const N = 60;
-  const particles = Array.from({ length: N }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    vx: (Math.random() - 0.5) * 2.5,
-    vy: (Math.random() - 0.5) * 2.5,
-    r: 1.5 + Math.random() * 3.5,
-    a: 0.05 + Math.random() * 0.12,
-    c: colors[(Math.random() * colors.length) | 0],
-    t: Math.random() * 1000,
-  }));
+  // Función para crear partículas con historial de posiciones para estela
+  const TRAIL_LENGTH = 12;
+  function createParticles(count) {
+    return Array.from({ length: count }, () => {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const trail = Array.from({ length: TRAIL_LENGTH }, () => ({ x, y }));
+      return {
+        x,
+        y,
+        vx: (Math.random() - 0.5) * config.particleSpeed,
+        vy: (Math.random() - 0.5) * config.particleSpeed,
+        r: 1.5 + Math.random() * 3.5,
+        a: 0.05 + Math.random() * 0.12,
+        c: config.particleColors[
+          (Math.random() * config.particleColors.length) | 0
+        ],
+        t: Math.random() * 1000,
+        trail,
+        // Propiedades de órbita individual (como electrones)
+        orbitDirection: Math.random() > 0.5 ? 1 : -1, // Sentido horario o antihorario
+        orbitSpeed: 0.5 + Math.random() * 1.5, // Velocidad orbital única
+      };
+    });
+  }
 
-  // Nebulosa de fondo - puntos pequeños blancos
-  const nebulaCount = 150;
-  const nebula = Array.from({ length: nebulaCount }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    px: 0, // posición anterior
-    py: 0,
-    r: 0.3 + Math.random() * 0.8,
-    a: 0.1 + Math.random() * 0.3,
-  }));
-  // Inicializar posiciones anteriores
-  nebula.forEach((n) => {
-    n.px = n.x;
-    n.py = n.y;
-  });
+  let particles = createParticles(config.particleCount);
 
-  // Dirección de movimiento de la nebulosa
-  const nebulaSpeed = { x: 0.3, y: 0.15 };
+  // Función para regenerar partículas
+  window.regenerateParticles = function () {
+    particles = createParticles(config.particleCount);
+  };
 
-  // Flash rojo - reacciona a la música y también timer
+  // Función para actualizar colores de partículas existentes
+  window.updateParticleColors = function () {
+    particles.forEach((p) => {
+      p.c =
+        config.particleColors[
+          (Math.random() * config.particleColors.length) | 0
+        ];
+    });
+  };
+
+  // Función para crear nebulosa
+  function createNebula(count) {
+    const neb = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      px: 0,
+      py: 0,
+      r: 0.3 + Math.random() * 0.8,
+      a: 0.1 + Math.random() * 0.3,
+    }));
+    neb.forEach((n) => {
+      n.px = n.x;
+      n.py = n.y;
+    });
+    return neb;
+  }
+
+  let nebula = createNebula(config.nebulaCount);
+
+  // Función para regenerar nebulosa
+  window.regenerateNebula = function () {
+    nebula = createNebula(config.nebulaCount);
+  };
+
+  // Flash rojo - para relámpagos manuales cuando no hay música
   let redFlash = 0;
-  let lastBassHit = 0;
+
+  // Contador de frames para limpiar completamente al inicio
+  let frameCount = 0;
+  const INITIAL_CLEAR_FRAMES = 30; // Frames para limpiar completamente al inicio
+
+  // Función para forzar limpieza completa (expuesta globalmente)
+  window.resetCanvasClear = function () {
+    frameCount = 0;
+  };
 
   function triggerRedFlash() {
+    const flashMult = config.flashIntensity;
     // Secuencia de parpadeos tipo relámpago
     const flashes = [
-      { delay: 0, intensity: 0.4 },
+      { delay: 0, intensity: 0.4 * flashMult },
       { delay: 50, intensity: 0 },
-      { delay: 100, intensity: 0.6 },
-      { delay: 150, intensity: 0.1 },
-      { delay: 200, intensity: 0.35 },
+      { delay: 100, intensity: 0.6 * flashMult },
+      { delay: 150, intensity: 0.1 * flashMult },
+      { delay: 200, intensity: 0.35 * flashMult },
       { delay: 280, intensity: 0 },
     ];
 
@@ -1052,44 +1905,67 @@
   setTimeout(triggerRedFlash, 4000 + Math.random() * 4000);
 
   function step() {
-    // Obtener datos de audio
-    const bass = window.audioData ? window.audioData.bass : 0;
-    const mid = window.audioData ? window.audioData.mid : 0;
-    const high = window.audioData ? window.audioData.high : 0;
-    const volume = window.audioData ? window.audioData.volume : 0;
+    frameCount++;
 
-    // Flash con bajos fuertes
-    if (bass > 0.7 && Date.now() - lastBassHit > 200) {
-      redFlash = Math.max(redFlash, bass * 0.5);
-      lastBassHit = Date.now();
-    }
+    // Obtener datos de audio con sensibilidad configurable
+    const rawBass = window.audioData ? window.audioData.bass : 0;
+    const rawMid = window.audioData ? window.audioData.mid : 0;
+    const rawHigh = window.audioData ? window.audioData.high : 0;
+    const rawVolume = window.audioData ? window.audioData.volume : 0;
 
-    // estela: en lugar de borrar, dibujamos un rect negro semi-transparente
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "rgba(0, 0, 0, 1)";
-    ctx.fillRect(0, 0, w, h);
+    // Normalizar bass con los mismos umbrales que el logo
+    const bassMin = 0.75;
+    const bassMax = 0.95;
+    const normalizedBass = Math.max(
+      0,
+      Math.min(1, (rawBass - bassMin) / (bassMax - bassMin))
+    );
 
-    // Flash rojo (relámpago) + reacción a bajos
-    const flashIntensity = Math.max(redFlash, bass * 0.15);
-    if (flashIntensity > 0.02) {
-      ctx.globalAlpha = flashIntensity;
-      ctx.fillStyle = "#8b0000";
+    // Aplicar sensibilidad
+    const bass = normalizedBass * config.bassSensitivity;
+    const mid = rawMid * config.bassSensitivity;
+    const high = rawHigh * config.highSensitivity;
+    const volume = rawVolume;
+
+    // Limpiar completamente durante los primeros frames para evitar artefactos
+    if (frameCount <= INITIAL_CLEAR_FRAMES) {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = config.bgColor;
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      // estela: en lugar de borrar completamente, dibujamos un rect semi-transparente
+      // para que las partículas dejen rastro
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 0.15;
+      ctx.fillStyle = config.bgColor;
       ctx.fillRect(0, 0, w, h);
       ctx.globalAlpha = 1;
     }
-    // Desvanecer flash gradualmente
+
+    // Fondo reactivo a graves - completamente lineal (sin flash discreto)
+    // Combinar con redFlash manual (relámpagos cuando no hay música)
+    const bassIntensity = bass * 0.25 * config.flashIntensity;
+    const combinedIntensity = Math.max(bassIntensity, redFlash);
+    if (combinedIntensity > 0.01) {
+      ctx.globalAlpha = combinedIntensity;
+      ctx.fillStyle = config.flashColor;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+    // Desvanecer flash manual gradualmente
     if (redFlash > 0) redFlash *= 0.9;
 
     // Dibujar nebulosa de fondo - sincronizada con volumen general
     ctx.globalCompositeOperation = "source-over";
 
     // Borrar posiciones anteriores - menos borrado = más estela con volumen
-    const eraseAlpha = 1 - volume * 0.7; // menos borrado cuando hay más volumen
-    ctx.fillStyle = "#000000";
+    const eraseAlpha = 1 - volume * 0.7;
+    ctx.fillStyle = config.bgColor;
     ctx.globalAlpha = eraseAlpha;
     for (const n of nebula) {
       ctx.beginPath();
-      ctx.arc(n.px, n.py, n.r + 1, 0, Math.PI * 2);
+      ctx.arc(n.px, n.py, n.r * config.nebulaGlow + 1, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1097,15 +1973,15 @@
     const nebulaSpeedMult = 1 + volume * 2;
 
     // Dibujar nuevas posiciones
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = config.nebulaColor;
     for (const n of nebula) {
       // Guardar posición anterior
       n.px = n.x;
       n.py = n.y;
 
       // Mover todos en la misma dirección (más rápido con volumen)
-      n.x += nebulaSpeed.x * nebulaSpeedMult;
-      n.y += nebulaSpeed.y * nebulaSpeedMult;
+      n.x += config.nebulaSpeedX * nebulaSpeedMult;
+      n.y += config.nebulaSpeedY * nebulaSpeedMult;
 
       // Wrap
       if (n.x > w) {
@@ -1117,33 +1993,45 @@
         n.py = 0;
       }
 
-      // Brillo y tamaño según volumen
-      ctx.globalAlpha = n.a * (0.3 + volume * 0.5);
+      // Brillo y tamaño según volumen y glow config
+      ctx.globalAlpha = n.a * config.nebulaGlow * (0.3 + volume * 0.5);
       ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r * (1 + volume * 0.5), 0, Math.PI * 2);
+      ctx.arc(
+        n.x,
+        n.y,
+        n.r * config.nebulaGlow * (1 + volume * 0.5),
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
     }
 
     // Multiplicador de velocidad basado en agudos - MÁS REACTIVO
     const speedMult = 1 + high * 8;
 
+    // Centro de la pantalla (donde está el logo)
+    const centerX = w / 2;
+    const centerY = h / 2;
+
     // Partículas principales con glow
     for (const p of particles) {
       p.t += 0.01 + high * 0.08;
 
-      // drift suave (flotación) + boost con agudos
-      p.vx += Math.sin(p.t) * 0.008 * speedMult;
-      p.vy += Math.cos(p.t * 0.9) * 0.008 * speedMult;
+      // drift suave (flotación) + boost con agudos - MÁS ALEATORIO
+      p.vx += Math.sin(p.t) * 0.015 * speedMult;
+      p.vy += Math.cos(p.t * 0.9) * 0.015 * speedMult;
+
+      // Movimiento aleatorio constante (ruido)
+      p.vx += (Math.random() - 0.5) * 0.15;
+      p.vy += (Math.random() - 0.5) * 0.15;
 
       // Impulso extra con agudos fuertes
       if (high > 0.4) {
-        p.vx += (Math.random() - 0.5) * high * 2;
-        p.vy += (Math.random() - 0.5) * high * 2;
+        p.vx += (Math.random() - 0.5) * high * 2.5;
+        p.vy += (Math.random() - 0.5) * high * 2.5;
       }
 
-      // atracción hacia el centro (alrededor del logo)
-      const centerX = w / 2;
-      const centerY = h / 2;
+      // Atracción hacia el centro (alrededor del logo)
       const toCenterX = centerX - p.x;
       const toCenterY = centerY - p.y;
       const distToCenter = Math.sqrt(
@@ -1155,22 +2043,32 @@
       const orbitMax = 250;
 
       if (distToCenter > orbitMax) {
-        // fuera de la zona: atraer hacia el centro
         p.vx += (toCenterX / distToCenter) * 0.05;
         p.vy += (toCenterY / distToCenter) * 0.05;
       } else if (distToCenter < orbitMin) {
-        // muy cerca del centro: repeler suavemente
         p.vx -= (toCenterX / distToCenter) * 0.03;
         p.vy -= (toCenterY / distToCenter) * 0.03;
+      }
+
+      // === ÓRBITA INDIVIDUAL (estilo electrones de átomo) ===
+      // Fuerza orbital más suave para permitir más caos en el movimiento
+      if (distToCenter > 50) {
+        const orbitForce = 0.005 * config.particleSpeed * p.orbitSpeed;
+        // Vector perpendicular al centro (tangente) con dirección individual
+        const tangentX = (-toCenterY / distToCenter) * p.orbitDirection;
+        const tangentY = (toCenterX / distToCenter) * p.orbitDirection;
+        p.vx += tangentX * orbitForce;
+        p.vy += tangentY * orbitForce;
       }
 
       // reacción al mouse (repulsión)
       const dx = p.x - mouseX;
       const dy = p.y - mouseY;
       const dist = Math.sqrt(dx * dx + dy * dy);
+      const mouseRadiusConfig = config.mouseRepel;
 
-      if (dist < mouseRadius && dist > 0) {
-        const force = (mouseRadius - dist) / mouseRadius;
+      if (dist < mouseRadiusConfig && dist > 0) {
+        const force = (mouseRadiusConfig - dist) / mouseRadiusConfig;
         const angle = Math.atan2(dy, dx);
         p.vx += Math.cos(angle) * force * 0.8;
         p.vy += Math.sin(angle) * force * 0.8;
@@ -1183,31 +2081,79 @@
       p.x += p.vx;
       p.y += p.vy;
 
+      // Tamaño de partícula configurable
+      const particleR = p.r * config.particleSize;
+
       // rebote contra los bordes
-      if (p.x < p.r) {
-        p.x = p.r;
+      if (p.x < particleR) {
+        p.x = particleR;
         p.vx *= -0.8;
-      } else if (p.x > w - p.r) {
-        p.x = w - p.r;
+      } else if (p.x > w - particleR) {
+        p.x = w - particleR;
         p.vx *= -0.8;
       }
 
-      if (p.y < p.r) {
-        p.y = p.r;
+      if (p.y < particleR) {
+        p.y = particleR;
         p.vy *= -0.8;
-      } else if (p.y > h - p.r) {
-        p.y = h - p.r;
+      } else if (p.y > h - particleR) {
+        p.y = h - particleR;
         p.vy *= -0.8;
       }
+
+      // Actualizar trail (estela)
+      p.trail.unshift({ x: p.x, y: p.y });
+      p.trail.pop();
+
+      // Calcular velocidad para intensidad de la estela
+      const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+      const trailIntensity = Math.min(1, speed / 3);
 
       ctx.globalAlpha = p.a + high * 0.4;
 
-      // glow externo (halo grande y difuso) - más grande con agudos
-      const glowRadius = p.r * (5 + high * 10);
+      // Dibujar estela
+      const glowBase = config.particleGlow + high * 5;
+
+      for (let i = p.trail.length - 1; i >= 0; i--) {
+        const trailPoint = p.trail[i];
+        const progress = 1 - i / p.trail.length;
+        const trailRadius = particleR * glowBase * progress * 0.8;
+
+        if (trailRadius < 0.5) continue;
+
+        const trailAlpha =
+          (p.a + high * 0.3) * progress * progress * trailIntensity * 0.6;
+        if (trailAlpha < 0.01) continue;
+
+        ctx.globalAlpha = trailAlpha;
+
+        const glow = ctx.createRadialGradient(
+          trailPoint.x,
+          trailPoint.y,
+          0,
+          trailPoint.x,
+          trailPoint.y,
+          trailRadius
+        );
+        glow.addColorStop(0, p.c + "66");
+        glow.addColorStop(0.3, p.c + "33");
+        glow.addColorStop(0.6, p.c + "11");
+        glow.addColorStop(1, "transparent");
+
+        ctx.beginPath();
+        ctx.fillStyle = glow;
+        ctx.arc(trailPoint.x, trailPoint.y, trailRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glow principal
+      ctx.globalAlpha = p.a + high * 0.4;
+      const glowRadius = particleR * glowBase;
       const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
-      glow.addColorStop(0, p.c + "88");
-      glow.addColorStop(0.2, p.c + "44");
-      glow.addColorStop(0.5, p.c + "22");
+      glow.addColorStop(0, p.c + "aa");
+      glow.addColorStop(0.15, p.c + "66");
+      glow.addColorStop(0.4, p.c + "33");
+      glow.addColorStop(0.7, p.c + "11");
       glow.addColorStop(1, "transparent");
 
       ctx.beginPath();
@@ -1216,19 +2162,19 @@
       ctx.fill();
 
       // núcleo brillante
-      ctx.globalAlpha = Math.min(0.6, p.a * 1.5);
-      ctx.shadowBlur = 10;
+      ctx.globalAlpha = Math.min(0.7, p.a * 1.5);
+      ctx.shadowBlur = 12;
       ctx.shadowColor = p.c;
 
       ctx.beginPath();
       ctx.fillStyle = "#fff";
-      ctx.arc(p.x, p.y, p.r * 0.6, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, particleR * 0.5, 0, Math.PI * 2);
       ctx.fill();
 
       // capa media del color
       ctx.beginPath();
       ctx.fillStyle = p.c;
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, particleR * 0.9, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1240,4 +2186,304 @@
   }
 
   step();
+</script>
+
+<!-- Control Panel Logic -->
+<script>
+  (function () {
+    const panel = document.getElementById("controlPanel");
+    const toggleBtn = document.getElementById("togglePanel");
+    const panelHoverZone = document.getElementById("panelHoverZone");
+    const config = window.visualConfig;
+
+    // Auto-hide functionality
+    let hideTimeout = null;
+
+    function showPanel() {
+      if (hideTimeout) {
+        clearTimeout(hideTimeout);
+        hideTimeout = null;
+      }
+      panel.classList.add("visible");
+    }
+
+    function hidePanel() {
+      hideTimeout = setTimeout(() => {
+        panel.classList.remove("visible");
+      }, 300);
+    }
+
+    // Mostrar panel cuando el mouse entra en la zona de hover del borde derecho
+    panelHoverZone.addEventListener("mouseenter", showPanel);
+
+    // Mostrar panel cuando el mouse está sobre el panel
+    panel.addEventListener("mouseenter", showPanel);
+
+    // Ocultar panel cuando el mouse sale del panel
+    panel.addEventListener("mouseleave", () => {
+      hidePanel();
+    });
+
+    // Toggle panel (colapsar contenido)
+    toggleBtn.addEventListener("click", () => {
+      panel.classList.toggle("collapsed");
+    });
+
+    // Helper function to update value display
+    function updateValueDisplay(inputId, value, decimals = 1) {
+      const display = document.getElementById(inputId + "Val");
+      if (display) {
+        display.textContent =
+          typeof decimals === "number"
+            ? parseFloat(value).toFixed(decimals)
+            : value;
+      }
+    }
+
+    // Color controls
+    document.getElementById("bgColor").addEventListener("input", (e) => {
+      config.bgColor = e.target.value;
+      document.getElementById("bg").style.backgroundColor = e.target.value;
+      // Forzar limpieza completa para aplicar el nuevo color sin rastros
+      if (window.resetCanvasClear) window.resetCanvasClear();
+    });
+
+    document.getElementById("nebulaColor").addEventListener("input", (e) => {
+      config.nebulaColor = e.target.value;
+    });
+
+    document.getElementById("particleColor1").addEventListener("input", (e) => {
+      const color2 = document.getElementById("particleColor2").value;
+      window.regenerateParticleColors(e.target.value, color2);
+      window.updateParticleColors && window.updateParticleColors();
+    });
+
+    document.getElementById("particleColor2").addEventListener("input", (e) => {
+      const color1 = document.getElementById("particleColor1").value;
+      window.regenerateParticleColors(color1, e.target.value);
+      window.updateParticleColors && window.updateParticleColors();
+    });
+
+    document.getElementById("flashColor").addEventListener("input", (e) => {
+      config.flashColor = e.target.value;
+    });
+
+    // Glow controls
+    document.getElementById("nebulaGlow").addEventListener("input", (e) => {
+      config.nebulaGlow = parseFloat(e.target.value);
+      updateValueDisplay("nebulaGlow", e.target.value);
+    });
+
+    document.getElementById("particleGlow").addEventListener("input", (e) => {
+      config.particleGlow = parseFloat(e.target.value);
+      updateValueDisplay("particleGlow", e.target.value);
+    });
+
+    document.getElementById("logoGlow").addEventListener("input", (e) => {
+      config.logoGlow = parseFloat(e.target.value);
+      updateValueDisplay("logoGlow", e.target.value, 0);
+    });
+
+    // Movement controls
+    document.getElementById("nebulaSpeed").addEventListener("input", (e) => {
+      const speed = parseFloat(e.target.value);
+      config.nebulaSpeedX = speed;
+      config.nebulaSpeedY = speed * 0.5;
+      updateValueDisplay("nebulaSpeed", e.target.value, 2);
+    });
+
+    document.getElementById("particleSpeed").addEventListener("input", (e) => {
+      config.particleSpeed = parseFloat(e.target.value);
+      updateValueDisplay("particleSpeed", e.target.value);
+    });
+
+    document.getElementById("logoRotation").addEventListener("input", (e) => {
+      config.logoRotation = parseFloat(e.target.value);
+      updateValueDisplay("logoRotation", e.target.value);
+    });
+
+    document.getElementById("logoReactivity").addEventListener("input", (e) => {
+      config.logoReactivity = parseFloat(e.target.value);
+      updateValueDisplay("logoReactivity", e.target.value);
+    });
+
+    document.getElementById("logoSize").addEventListener("input", (e) => {
+      config.logoSize = parseFloat(e.target.value);
+      updateValueDisplay("logoSize", e.target.value);
+    });
+
+    // Particle controls
+    document.getElementById("nebulaCount").addEventListener("input", (e) => {
+      config.nebulaCount = parseInt(e.target.value);
+      updateValueDisplay("nebulaCount", e.target.value, 0);
+      window.regenerateNebula && window.regenerateNebula();
+    });
+
+    document.getElementById("particleCount").addEventListener("input", (e) => {
+      config.particleCount = parseInt(e.target.value);
+      updateValueDisplay("particleCount", e.target.value, 0);
+      window.regenerateParticles && window.regenerateParticles();
+    });
+
+    document.getElementById("particleSize").addEventListener("input", (e) => {
+      config.particleSize = parseFloat(e.target.value);
+      updateValueDisplay("particleSize", e.target.value);
+    });
+
+    // Effects controls
+    document.getElementById("vhsIntensity").addEventListener("input", (e) => {
+      config.vhsIntensity = parseFloat(e.target.value);
+      updateValueDisplay("vhsIntensity", e.target.value);
+
+      const overlay = document.querySelector(".vhs-overlay");
+      overlay.style.opacity = e.target.value;
+    });
+
+    document.getElementById("flashIntensity").addEventListener("input", (e) => {
+      config.flashIntensity = parseFloat(e.target.value);
+      updateValueDisplay("flashIntensity", e.target.value);
+    });
+
+    document.getElementById("mouseRepel").addEventListener("input", (e) => {
+      config.mouseRepel = parseFloat(e.target.value);
+      updateValueDisplay("mouseRepel", e.target.value, 0);
+    });
+
+    // Audio reactivity controls
+    document
+      .getElementById("bassSensitivity")
+      .addEventListener("input", (e) => {
+        config.bassSensitivity = parseFloat(e.target.value);
+        updateValueDisplay("bassSensitivity", e.target.value);
+      });
+
+    document
+      .getElementById("highSensitivity")
+      .addEventListener("input", (e) => {
+        config.highSensitivity = parseFloat(e.target.value);
+        updateValueDisplay("highSensitivity", e.target.value);
+      });
+
+    // Presets
+    const presets = {
+      fire: {
+        bgColor: "#0a0000",
+        nebulaColor: "#ffaa00",
+        particleColor1: "#ff3300",
+        particleColor2: "#ffcc00",
+        flashColor: "#ff4400",
+        nebulaGlow: 1.5,
+        particleGlow: 8,
+        logoGlow: 15,
+        nebulaSpeed: 0.5,
+        particleSpeed: 3,
+        logoRotation: 1.2,
+        logoReactivity: 1.5,
+        logoSize: 1.0,
+        nebulaCount: 200,
+        particleCount: 80,
+        particleSize: 1.2,
+        vhsIntensity: 0.8,
+        flashIntensity: 1.5,
+        mouseRepel: 120,
+        bassSensitivity: 1.5,
+        highSensitivity: 1.2,
+      },
+      matrix: {
+        bgColor: "#000500",
+        nebulaColor: "#00ff00",
+        particleColor1: "#00ff00",
+        particleColor2: "#003300",
+        flashColor: "#00aa00",
+        nebulaGlow: 1.2,
+        particleGlow: 5,
+        logoGlow: 12,
+        nebulaSpeed: 0.8,
+        particleSpeed: 2,
+        logoRotation: 0.5,
+        logoReactivity: 0.8,
+        logoSize: 1.0,
+        nebulaCount: 250,
+        particleCount: 50,
+        particleSize: 0.8,
+        vhsIntensity: 1.5,
+        flashIntensity: 0.8,
+        mouseRepel: 100,
+        bassSensitivity: 0.8,
+        highSensitivity: 1.5,
+      },
+      synthwave: {
+        bgColor: "#0a0014",
+        nebulaColor: "#ff00ff",
+        particleColor1: "#ff00ff",
+        particleColor2: "#00ffff",
+        flashColor: "#ff0080",
+        nebulaGlow: 1.8,
+        particleGlow: 9,
+        logoGlow: 20,
+        nebulaSpeed: 0.4,
+        particleSpeed: 2.8,
+        logoRotation: 1.3,
+        logoReactivity: 1.3,
+        logoSize: 1.0,
+        nebulaCount: 180,
+        particleCount: 70,
+        particleSize: 1.1,
+        vhsIntensity: 1.2,
+        flashIntensity: 1.2,
+        mouseRepel: 180,
+        bassSensitivity: 1.3,
+        highSensitivity: 1.3,
+      },
+      ocean: {
+        bgColor: "#000810",
+        nebulaColor: "#88ccff",
+        particleColor1: "#0088ff",
+        particleColor2: "#00ffcc",
+        flashColor: "#004488",
+        nebulaGlow: 1.3,
+        particleGlow: 6,
+        logoGlow: 10,
+        nebulaSpeed: 0.2,
+        particleSpeed: 1.8,
+        logoRotation: 0.8,
+        logoReactivity: 1.0,
+        logoSize: 1.0,
+        nebulaCount: 120,
+        particleCount: 50,
+        particleSize: 1.3,
+        vhsIntensity: 0.6,
+        flashIntensity: 0.5,
+        mouseRepel: 200,
+        bassSensitivity: 0.7,
+        highSensitivity: 0.9,
+      },
+    };
+
+    function applyPreset(presetName) {
+      const preset = presets[presetName];
+      if (!preset) return;
+
+      // Apply all values
+      Object.keys(preset).forEach((key) => {
+        const input = document.getElementById(key);
+        if (input) {
+          input.value = preset[key];
+          input.dispatchEvent(new Event("input"));
+        }
+      });
+    }
+
+    // Preset buttons
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyPreset(btn.dataset.preset);
+      });
+    });
+
+    // Start collapsed on mobile
+    if (window.innerWidth < 768) {
+      panel.classList.add("collapsed");
+    }
+  })();
 </script>
