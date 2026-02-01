@@ -1,0 +1,1243 @@
+<canvas id="bg" style="background-color: #000"></canvas>
+<canvas id="logo3d"></canvas>
+
+<!-- Play Button - Estilo reproductor -->
+<div id="playButton">
+  <div class="player-ring"></div>
+  <div class="player-circle">
+    <div class="play-icon"></div>
+  </div>
+  <div class="player-text">CLICK TO PLAY</div>
+</div>
+
+<!-- File Upload Box -->
+<div id="uploadBox">
+  <div class="upload-row">
+    <input type="file" id="audioFileInput" accept="audio/*" hidden />
+    <label for="audioFileInput" class="upload-label">
+      <span>🎵 Drop audio or click</span>
+    </label>
+    <div id="audioFileName" class="file-name"></div>
+  </div>
+  <div class="upload-row">
+    <input type="file" id="logoFileInput" accept="image/*" hidden />
+    <label for="logoFileInput" class="upload-label">
+      <span>🖼️ Drop logo or click</span>
+    </label>
+    <div id="logoFileName" class="file-name"></div>
+  </div>
+</div>
+
+<!-- Zona de hover para mostrar controles -->
+<div class="audio-hover-zone" id="audioHoverZone"></div>
+
+<!-- Audio Controls (aparece cuando está reproduciendo) -->
+<div id="audioControls">
+  <button id="pauseBtn" class="control-btn">
+    <div class="pause-icon"></div>
+  </button>
+  <div class="progress-container">
+    <span id="currentTime">0:00</span>
+    <input
+      type="range"
+      id="progressSlider"
+      min="0"
+      max="100"
+      value="0"
+      step="0.1"
+    />
+    <span id="totalTime">0:00</span>
+  </div>
+</div>
+
+<!-- VHS Filter Overlay -->
+<div class="vhs-overlay">
+  <div class="vhs-scanlines"></div>
+  <div class="vhs-noise"></div>
+  <div class="vhs-vignette"></div>
+</div>
+
+<!-- Audio System -->
+<script>
+  // Variables globales para datos de audio
+  window.audioData = {
+    bass: 0,
+    mid: 0,
+    high: 0,
+    volume: 0,
+    isPlaying: false,
+  };
+
+  let audioContext, analyser, dataArray, audio;
+  let uploadedAudioUrl = null;
+  let uploadedLogoUrl = null;
+
+  // Formatear tiempo mm:ss
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  }
+
+  // Actualizar estado del botón play
+  function updatePlayButton() {
+    const playButton = document.getElementById("playButton");
+    const canPlay = uploadedAudioUrl && uploadedLogoUrl;
+    if (canPlay) {
+      playButton.classList.add("ready");
+      playButton.querySelector(".player-text").textContent = "CLICK TO PLAY";
+    } else {
+      playButton.classList.remove("ready");
+      const missing = [];
+      if (!uploadedAudioUrl) missing.push("audio");
+      if (!uploadedLogoUrl) missing.push("logo");
+      playButton.querySelector(".player-text").textContent = `Upload ${missing.join(" & ")} first`;
+    }
+  }
+
+  // Manejar subida de audio
+  const audioFileInput = document.getElementById("audioFileInput");
+  const audioFileNameEl = document.getElementById("audioFileName");
+  const uploadBox = document.getElementById("uploadBox");
+
+  audioFileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      uploadedAudioUrl = URL.createObjectURL(file);
+      audioFileNameEl.textContent = file.name;
+      updatePlayButton();
+    }
+  });
+
+  // Manejar subida de logo
+  const logoFileInput = document.getElementById("logoFileInput");
+  const logoFileNameEl = document.getElementById("logoFileName");
+
+  logoFileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      uploadedLogoUrl = URL.createObjectURL(file);
+      logoFileNameEl.textContent = file.name;
+      updatePlayButton();
+    }
+  });
+
+  // Drag and drop para audio
+  const audioLabel = audioFileInput.parentElement.querySelector(".upload-label");
+  audioLabel.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    audioLabel.style.borderColor = "#ff0000";
+  });
+  audioLabel.addEventListener("dragleave", () => {
+    audioLabel.style.borderColor = "";
+  });
+  audioLabel.addEventListener("drop", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    audioLabel.style.borderColor = "";
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith("audio/")) {
+      uploadedAudioUrl = URL.createObjectURL(file);
+      audioFileNameEl.textContent = file.name;
+      updatePlayButton();
+    }
+  });
+
+  // Drag and drop para logo
+  const logoLabel = logoFileInput.parentElement.querySelector(".upload-label");
+  logoLabel.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    logoLabel.style.borderColor = "#ff0000";
+  });
+  logoLabel.addEventListener("dragleave", () => {
+    logoLabel.style.borderColor = "";
+  });
+  logoLabel.addEventListener("drop", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    logoLabel.style.borderColor = "";
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith("image/")) {
+      uploadedLogoUrl = URL.createObjectURL(file);
+      logoFileNameEl.textContent = file.name;
+      updatePlayButton();
+    }
+  });
+
+  // Inicializar estado del botón
+  document.addEventListener("DOMContentLoaded", updatePlayButton);
+
+  document
+    .getElementById("playButton")
+    .addEventListener("click", async function () {
+      // Verificar que ambos archivos estén subidos
+      if (!uploadedAudioUrl || !uploadedLogoUrl) {
+        return;
+      }
+
+      this.style.display = "none";
+      uploadBox.classList.add("hidden");
+
+      // Disparar evento para que Three.js cargue el logo
+      window.dispatchEvent(new CustomEvent("loadLogo", { detail: uploadedLogoUrl }));
+
+      // Crear contexto de audio
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 1024;
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      audio = new Audio(uploadedAudioUrl);
+      audio.preload = "auto";
+      audio.loop = true;
+
+      // Esperar a que el audio esté listo
+      await new Promise((resolve) => {
+        audio.addEventListener("canplaythrough", resolve, { once: true });
+        audio.load();
+      });
+
+      const source = audioContext.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(audioContext.destination);
+
+      await audio.play();
+      window.audioData.isPlaying = true;
+
+      // Mostrar controles
+      const controls = document.getElementById("audioControls");
+      const hoverZone = document.getElementById("audioHoverZone");
+      controls.classList.add("visible");
+      hoverZone.classList.add("visible");
+
+      // Mostrar controles al hacer hover en la zona inferior
+      hoverZone.addEventListener("mouseenter", () => {
+        controls.classList.add("show");
+      });
+      hoverZone.addEventListener("mouseleave", () => {
+        setTimeout(() => {
+          if (!controls.matches(":hover")) {
+            controls.classList.remove("show");
+          }
+        }, 100);
+      });
+      controls.addEventListener("mouseleave", () => {
+        controls.classList.remove("show");
+      });
+
+      const pauseBtn = document.getElementById("pauseBtn");
+      const progressSlider = document.getElementById("progressSlider");
+      const currentTimeEl = document.getElementById("currentTime");
+      const totalTimeEl = document.getElementById("totalTime");
+
+      // Flag para controlar el drag
+      let isDragging = false;
+
+      // Actualizar duración total cuando esté disponible
+      function updateDuration() {
+        if (
+          audio.duration &&
+          !isNaN(audio.duration) &&
+          isFinite(audio.duration)
+        ) {
+          totalTimeEl.textContent = formatTime(audio.duration);
+          progressSlider.max = audio.duration;
+          console.log("Duration set:", audio.duration);
+        }
+      }
+
+      audio.addEventListener("loadedmetadata", updateDuration);
+      audio.addEventListener("durationchange", updateDuration);
+      audio.addEventListener("canplaythrough", updateDuration);
+
+      // Chequear duración periódicamente por si no se disparan los eventos
+      const durationCheck = setInterval(() => {
+        if (
+          audio.duration &&
+          !isNaN(audio.duration) &&
+          isFinite(audio.duration)
+        ) {
+          updateDuration();
+          clearInterval(durationCheck);
+        }
+      }, 500);
+
+      // Actualizar slider y tiempo actual
+      audio.addEventListener("timeupdate", () => {
+        if (!isDragging && audio.duration) {
+          progressSlider.value = audio.currentTime;
+          currentTimeEl.textContent = formatTime(audio.currentTime);
+        }
+      });
+
+      // Seek cuando el usuario interactúa con el slider
+      progressSlider.addEventListener("pointerdown", () => {
+        isDragging = true;
+      });
+
+      progressSlider.addEventListener("input", () => {
+        const time = Number(progressSlider.value);
+        currentTimeEl.textContent = formatTime(time);
+      });
+
+      progressSlider.addEventListener("pointerup", () => {
+        const time = Number(progressSlider.value);
+        console.log("Seeking to:", time);
+        audio.currentTime = time;
+        setTimeout(() => {
+          isDragging = false;
+        }, 100);
+      });
+
+      // Click directo en el slider
+      progressSlider.addEventListener("click", (e) => {
+        if (!isDragging) {
+          const rect = progressSlider.getBoundingClientRect();
+          const percent = (e.clientX - rect.left) / rect.width;
+          const time = percent * audio.duration;
+          console.log("Click seek to:", time);
+          audio.currentTime = time;
+          progressSlider.value = time;
+        }
+      });
+
+      // Botón pausa/play
+      pauseBtn.addEventListener("click", () => {
+        if (audio.paused) {
+          audio.play();
+          pauseBtn.classList.remove("paused");
+          window.audioData.isPlaying = true;
+        } else {
+          audio.pause();
+          pauseBtn.classList.add("paused");
+          window.audioData.isPlaying = false;
+        }
+      });
+
+      // Calcular bins de frecuencia
+      const sampleRate = audioContext.sampleRate;
+      const binSize = sampleRate / analyser.fftSize;
+
+      const bassCutoff = 150;
+      const midCutoff = 2000;
+
+      const bassEndBin = Math.round(bassCutoff / binSize);
+      const midEndBin = Math.round(midCutoff / binSize);
+
+      console.log(
+        `Audio: ${sampleRate}Hz, bin=${binSize.toFixed(
+          1
+        )}Hz, bass=0-${bassEndBin}, mid=${bassEndBin}-${midEndBin}`
+      );
+
+      // Analizar audio en cada frame
+      function analyzeAudio() {
+        requestAnimationFrame(analyzeAudio);
+
+        if (audio.paused) return;
+
+        analyser.getByteFrequencyData(dataArray);
+
+        const bassRange = dataArray.slice(0, bassEndBin);
+        const midRange = dataArray.slice(bassEndBin, midEndBin);
+        const highRange = dataArray.slice(midEndBin);
+
+        window.audioData.bass =
+          bassRange.reduce((a, b) => a + b, 0) / bassRange.length / 255;
+        window.audioData.mid =
+          midRange.reduce((a, b) => a + b, 0) / midRange.length / 255;
+        window.audioData.high =
+          highRange.reduce((a, b) => a + b, 0) / highRange.length / 255;
+        window.audioData.volume =
+          dataArray.reduce((a, b) => a + b, 0) / dataArray.length / 255;
+      }
+      analyzeAudio();
+    });
+</script>
+
+<style>
+  /* Play Button - Estilo reproductor */
+  #playButton {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+  }
+
+  .player-ring {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border: 2px solid rgba(139, 0, 0, 0.5);
+    border-radius: 50%;
+    animation: pulse-ring 2s ease-out infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  .player-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #8b0000;
+    box-shadow: 0 0 20px rgba(139, 0, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+  }
+
+  #playButton:hover .player-circle {
+    border-color: #ff0000;
+    box-shadow: 0 0 40px rgba(255, 0, 0, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.5);
+    transform: scale(1.05);
+  }
+
+  .play-icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 20px 0 20px 35px;
+    border-color: transparent transparent transparent #8b0000;
+    margin-left: 8px;
+    transition: all 0.3s ease;
+  }
+
+  #playButton:hover .play-icon {
+    border-color: transparent transparent transparent #ff0000;
+    filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+  }
+
+  .player-text {
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: #8b0000;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    transition: all 0.3s;
+  }
+  #playButton:hover .player-text {
+    color: #ff0000;
+    opacity: 1;
+    text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+  }
+
+  #playButton:hover .player-ring {
+    border-color: rgba(255, 0, 0, 0.5);
+  }
+
+  /* Upload Box */
+  #uploadBox {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .upload-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: rgba(10, 10, 10, 0.8);
+    border: 2px dashed rgba(139, 0, 0, 0.5);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #8b0000;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 180px;
+    text-align: center;
+  }
+
+  .upload-label:hover {
+    border-color: #ff0000;
+    background: rgba(20, 10, 10, 0.9);
+    color: #ff0000;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+  }
+
+  .upload-icon {
+    font-size: 24px;
+  }
+
+  .file-name {
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    color: #00ff00;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    height: 12px;
+  }
+
+  #uploadBox.hidden {
+    display: none;
+  }
+
+  /* Play button states */
+  #playButton:not(.ready) {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  #playButton:not(.ready) .player-circle {
+    border-color: #444;
+    box-shadow: none;
+  }
+
+  #playButton:not(.ready) .play-icon {
+    border-color: transparent transparent transparent #444;
+  }
+
+  #playButton:not(.ready) .player-text {
+    color: #666;
+  }
+
+  #playButton:not(.ready) .player-ring {
+    border-color: rgba(100, 100, 100, 0.3);
+  }
+
+  #playButton.ready {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  /* Audio Controls - Compacto con auto-hide */
+  #audioControls {
+    position: fixed;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 10, 10, 0.85);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(139, 0, 0, 0.4);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  #audioControls.visible {
+    display: flex;
+  }
+
+  #audioControls:hover,
+  #audioControls.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Zona de hover en la parte inferior */
+  .audio-hover-zone {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    z-index: 199;
+    display: none;
+  }
+
+  .audio-hover-zone.visible {
+    display: block;
+  }
+
+  .audio-hover-zone:hover + #audioControls,
+  .audio-hover-zone:hover ~ #audioControls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .control-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+    border: 1px solid #8b0000;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+
+  .control-btn:hover {
+    border-color: #ff0000;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+  }
+
+  .pause-icon {
+    display: flex;
+    gap: 2px;
+  }
+
+  .pause-icon::before,
+  .pause-icon::after {
+    content: "";
+    width: 3px;
+    height: 10px;
+    background: #8b0000;
+    transition: all 0.3s;
+  }
+
+  .control-btn:hover .pause-icon::before,
+  .control-btn:hover .pause-icon::after {
+    background: #ff0000;
+  }
+
+  /* Play icon cuando está pausado */
+  .control-btn.paused .pause-icon {
+    gap: 0;
+  }
+  .control-btn.paused .pause-icon::before {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent #8b0000;
+    background: transparent;
+  }
+  .control-btn.paused .pause-icon::after {
+    display: none;
+  }
+  .control-btn.paused:hover .pause-icon::before {
+    border-color: transparent transparent transparent #ff0000;
+  }
+
+  .progress-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #currentTime,
+  #totalTime {
+    font-family: "Courier New", monospace;
+    font-size: 9px;
+    color: #8b0000;
+    min-width: 28px;
+  }
+
+  #progressSlider {
+    width: 100px;
+    height: 3px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #1a1a1a;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #progressSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #8b0000;
+    cursor: pointer;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
+    transition: all 0.2s;
+  }
+
+  #progressSlider::-webkit-slider-thumb:hover {
+    background: #ff0000;
+    box-shadow: 0 0 8px rgba(255, 0, 0, 0.8);
+  }
+
+  #progressSlider::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #8b0000;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
+  }
+
+  #logo3d {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(139, 0, 0, 0.5))
+      drop-shadow(0 0 20px rgba(139, 0, 0, 0.3))
+      drop-shadow(0 0 40px rgba(100, 0, 0, 0.2));
+  }
+
+  /* VHS Effect */
+  .vhs-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .vhs-scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.15) 0px,
+      rgba(0, 0, 0, 0.15) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    animation: scanlines 0.1s linear infinite;
+  }
+
+  @keyframes scanlines {
+    0% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(3px);
+    }
+  }
+
+  .vhs-noise {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)"/></svg>');
+    opacity: 0.04;
+    animation: noise 0.2s steps(10) infinite;
+  }
+
+  @keyframes noise {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    10% {
+      transform: translate(-5%, -5%);
+    }
+    20% {
+      transform: translate(5%, 10%);
+    }
+    30% {
+      transform: translate(-10%, 5%);
+    }
+    40% {
+      transform: translate(10%, -5%);
+    }
+    50% {
+      transform: translate(-5%, 10%);
+    }
+    60% {
+      transform: translate(10%, 5%);
+    }
+    70% {
+      transform: translate(-10%, -10%);
+    }
+    80% {
+      transform: translate(5%, -5%);
+    }
+    90% {
+      transform: translate(-5%, 5%);
+    }
+  }
+
+  .vhs-vignette {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 50%,
+      rgba(0, 0, 0, 0.5) 100%
+    );
+  }
+
+  /* Chromatic aberration on the whole page */
+  #bg {
+    animation: chromatic 0.15s infinite;
+  }
+
+  @keyframes chromatic {
+    0%,
+    100% {
+      filter: none;
+    }
+    50% {
+      filter: drop-shadow(-1px 0 0 rgba(255, 0, 0, 0.2))
+        drop-shadow(1px 0 0 rgba(0, 255, 255, 0.2));
+    }
+  }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  (function () {
+    // Setup
+    const logoCanvas = document.getElementById("logo3d");
+    const renderer = new THREE.WebGLRenderer({
+      canvas: logoCanvas,
+      alpha: true,
+      antialias: true,
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      50,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+
+    // Tamaño fijo del logo - calcular Z basado en altura de ventana
+    const logoFixedHeight = 280; // pixels deseados
+    const baseHeight = 800; // altura de referencia
+    function updateCameraZ() {
+      const scale = window.innerHeight / baseHeight;
+      camera.position.z = 5 / scale;
+    }
+    updateCameraZ();
+
+    // Crear grupo para el logo 3D
+    const logoGroup = new THREE.Group();
+    scene.add(logoGroup);
+
+    // Escuchar evento para cargar el logo subido
+    window.addEventListener("loadLogo", function(e) {
+      const logoUrl = e.detail;
+      
+      const img = new Image();
+      img.onload = function () {
+        const logoTexture = new THREE.Texture(img);
+        logoTexture.needsUpdate = true;
+
+        // Material con transparencia
+        const logoMaterial = new THREE.MeshBasicMaterial({
+          map: logoTexture,
+          transparent: true,
+          alphaTest: 0.1,
+          side: THREE.DoubleSide,
+        });
+
+        const depth = 0.06;
+        const geometry = new THREE.PlaneGeometry(2.5, 2.5);
+
+        // Solo capas de la textura del logo, muy juntas
+        const layerCount = 25;
+        for (let i = 0; i < layerCount; i++) {
+          const mat = logoMaterial.clone();
+          const mesh = new THREE.Mesh(geometry.clone(), mat);
+          mesh.position.z = (i / (layerCount - 1) - 0.5) * depth;
+          logoGroup.add(mesh);
+        }
+      };
+      img.src = logoUrl;
+    });
+
+    // Animación
+    let time = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+
+      time += 0.01;
+
+      const bass = window.audioData ? window.audioData.bass : 0;
+      const mid = window.audioData ? window.audioData.mid : 0;
+
+      // Balanceo suave en Y (de lado a lado) + reacción a bajos
+      logoGroup.rotation.y = Math.sin(time * 0.6) * 0.4 + bass * 0.3;
+
+      // Balanceo suave en X (arriba/abajo) + reacción a medios
+      logoGroup.rotation.x = Math.sin(time * 0.4) * 0.15 + mid * 0.2;
+
+      // Flotación vertical + pulso con bajos
+      logoGroup.position.y = Math.sin(time * 0.8) * 0.12;
+
+      // Escala que pulsa con los bajos
+      const scale = 1 + bass * 0.15;
+      logoGroup.scale.set(scale, scale, scale);
+
+      // Balanceo horizontal
+      logoGroup.position.x = Math.sin(time * 0.5) * 0.15;
+
+      // Actualizar glow del logo según bajos (rojo oscuro)
+      const glowIntensity = 8 + bass * 25;
+      logoCanvas.style.filter = `
+      drop-shadow(0 0 ${glowIntensity}px rgba(139, 0, 0, ${0.5 + bass * 0.5}))
+      drop-shadow(0 0 ${glowIntensity * 2}px rgba(100, 0, 0, ${
+        0.3 + bass * 0.4
+      }))
+      drop-shadow(0 0 ${glowIntensity * 4}px rgba(80, 0, 0, ${
+        0.2 + bass * 0.3
+      }))
+    `;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Resize - mantener logo con tamaño fijo
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateCameraZ();
+    });
+  })();
+</script>
+<script>
+  const canvas = document.getElementById("bg");
+  const ctx = canvas.getContext("2d");
+
+  let w, h, dpr;
+  function resize() {
+    dpr = Math.max(1, window.devicePixelRatio || 1);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  canvas.style.position = "fixed";
+  canvas.style.inset = "0";
+  canvas.style.zIndex = "-1";
+  canvas.style.pointerEvents = "none";
+
+  // posición del mouse
+  let mouseX = -1000;
+  let mouseY = -1000;
+  const mouseRadius = 150; // radio de influencia del mouse
+
+  document.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  document.addEventListener("mouseleave", () => {
+    mouseX = -1000;
+    mouseY = -1000;
+  });
+
+  const colors = [
+    "#0066ff", // azul brillante
+    "#0044cc", // azul medio
+    "#0033aa", // azul oscuro
+    "#00aaff", // azul celeste
+    "#0088dd", // azul cielo
+    "#1a1aff", // azul eléctrico
+    "#4169e1", // azul royal
+    "#6495ed", // azul claro
+  ];
+
+  const N = 60;
+  const particles = Array.from({ length: N }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 2.5,
+    vy: (Math.random() - 0.5) * 2.5,
+    r: 1.5 + Math.random() * 3.5,
+    a: 0.05 + Math.random() * 0.12,
+    c: colors[(Math.random() * colors.length) | 0],
+    t: Math.random() * 1000,
+  }));
+
+  // Nebulosa de fondo - puntos pequeños blancos
+  const nebulaCount = 150;
+  const nebula = Array.from({ length: nebulaCount }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    px: 0, // posición anterior
+    py: 0,
+    r: 0.3 + Math.random() * 0.8,
+    a: 0.1 + Math.random() * 0.3,
+  }));
+  // Inicializar posiciones anteriores
+  nebula.forEach((n) => {
+    n.px = n.x;
+    n.py = n.y;
+  });
+
+  // Dirección de movimiento de la nebulosa
+  const nebulaSpeed = { x: 0.3, y: 0.15 };
+
+  // Flash rojo - reacciona a la música y también timer
+  let redFlash = 0;
+  let lastBassHit = 0;
+
+  function triggerRedFlash() {
+    // Secuencia de parpadeos tipo relámpago
+    const flashes = [
+      { delay: 0, intensity: 0.4 },
+      { delay: 50, intensity: 0 },
+      { delay: 100, intensity: 0.6 },
+      { delay: 150, intensity: 0.1 },
+      { delay: 200, intensity: 0.35 },
+      { delay: 280, intensity: 0 },
+    ];
+
+    flashes.forEach((f) => {
+      setTimeout(() => {
+        redFlash = Math.max(redFlash, f.intensity);
+      }, f.delay);
+    });
+
+    // Programar próximo relámpago entre 4-8 segundos (solo si no hay música)
+    if (!window.audioData || !window.audioData.isPlaying) {
+      const nextFlash = 4000 + Math.random() * 4000;
+      setTimeout(triggerRedFlash, nextFlash);
+    }
+  }
+  // Iniciar el primer flash después de 4-8 segundos
+  setTimeout(triggerRedFlash, 4000 + Math.random() * 4000);
+
+  function step() {
+    // Obtener datos de audio
+    const bass = window.audioData ? window.audioData.bass : 0;
+    const mid = window.audioData ? window.audioData.mid : 0;
+    const high = window.audioData ? window.audioData.high : 0;
+    const volume = window.audioData ? window.audioData.volume : 0;
+
+    // Flash con bajos fuertes
+    if (bass > 0.7 && Date.now() - lastBassHit > 200) {
+      redFlash = Math.max(redFlash, bass * 0.5);
+      lastBassHit = Date.now();
+    }
+
+    // estela: en lugar de borrar, dibujamos un rect negro semi-transparente
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "rgba(0, 0, 0, 1)";
+    ctx.fillRect(0, 0, w, h);
+
+    // Flash rojo (relámpago) + reacción a bajos
+    const flashIntensity = Math.max(redFlash, bass * 0.15);
+    if (flashIntensity > 0.02) {
+      ctx.globalAlpha = flashIntensity;
+      ctx.fillStyle = "#8b0000";
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+    // Desvanecer flash gradualmente
+    if (redFlash > 0) redFlash *= 0.9;
+
+    // Dibujar nebulosa de fondo - sincronizada con volumen general
+    ctx.globalCompositeOperation = "source-over";
+
+    // Borrar posiciones anteriores - menos borrado = más estela con volumen
+    const eraseAlpha = 1 - volume * 0.7; // menos borrado cuando hay más volumen
+    ctx.fillStyle = "#000000";
+    ctx.globalAlpha = eraseAlpha;
+    for (const n of nebula) {
+      ctx.beginPath();
+      ctx.arc(n.px, n.py, n.r + 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Velocidad de nebulosa reacciona al volumen
+    const nebulaSpeedMult = 1 + volume * 2;
+
+    // Dibujar nuevas posiciones
+    ctx.fillStyle = "#ffffff";
+    for (const n of nebula) {
+      // Guardar posición anterior
+      n.px = n.x;
+      n.py = n.y;
+
+      // Mover todos en la misma dirección (más rápido con volumen)
+      n.x += nebulaSpeed.x * nebulaSpeedMult;
+      n.y += nebulaSpeed.y * nebulaSpeedMult;
+
+      // Wrap
+      if (n.x > w) {
+        n.x = 0;
+        n.px = 0;
+      }
+      if (n.y > h) {
+        n.y = 0;
+        n.py = 0;
+      }
+
+      // Brillo y tamaño según volumen
+      ctx.globalAlpha = n.a * (0.3 + volume * 0.5);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * (1 + volume * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Multiplicador de velocidad basado en agudos - MÁS REACTIVO
+    const speedMult = 1 + high * 8;
+
+    // Partículas principales con glow
+    for (const p of particles) {
+      p.t += 0.01 + high * 0.08;
+
+      // drift suave (flotación) + boost con agudos
+      p.vx += Math.sin(p.t) * 0.008 * speedMult;
+      p.vy += Math.cos(p.t * 0.9) * 0.008 * speedMult;
+
+      // Impulso extra con agudos fuertes
+      if (high > 0.4) {
+        p.vx += (Math.random() - 0.5) * high * 2;
+        p.vy += (Math.random() - 0.5) * high * 2;
+      }
+
+      // atracción hacia el centro (alrededor del logo)
+      const centerX = w / 2;
+      const centerY = h / 2;
+      const toCenterX = centerX - p.x;
+      const toCenterY = centerY - p.y;
+      const distToCenter = Math.sqrt(
+        toCenterX * toCenterX + toCenterY * toCenterY
+      );
+
+      // zona de órbita: los puntos orbitan entre 100 y 250px del centro
+      const orbitMin = 100;
+      const orbitMax = 250;
+
+      if (distToCenter > orbitMax) {
+        // fuera de la zona: atraer hacia el centro
+        p.vx += (toCenterX / distToCenter) * 0.05;
+        p.vy += (toCenterY / distToCenter) * 0.05;
+      } else if (distToCenter < orbitMin) {
+        // muy cerca del centro: repeler suavemente
+        p.vx -= (toCenterX / distToCenter) * 0.03;
+        p.vy -= (toCenterY / distToCenter) * 0.03;
+      }
+
+      // reacción al mouse (repulsión)
+      const dx = p.x - mouseX;
+      const dy = p.y - mouseY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < mouseRadius && dist > 0) {
+        const force = (mouseRadius - dist) / mouseRadius;
+        const angle = Math.atan2(dy, dx);
+        p.vx += Math.cos(angle) * force * 0.8;
+        p.vy += Math.sin(angle) * force * 0.8;
+      }
+
+      // fricción para suavizar el movimiento
+      p.vx *= 0.98;
+      p.vy *= 0.98;
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // rebote contra los bordes
+      if (p.x < p.r) {
+        p.x = p.r;
+        p.vx *= -0.8;
+      } else if (p.x > w - p.r) {
+        p.x = w - p.r;
+        p.vx *= -0.8;
+      }
+
+      if (p.y < p.r) {
+        p.y = p.r;
+        p.vy *= -0.8;
+      } else if (p.y > h - p.r) {
+        p.y = h - p.r;
+        p.vy *= -0.8;
+      }
+
+      ctx.globalAlpha = p.a + high * 0.4;
+
+      // glow externo (halo grande y difuso) - más grande con agudos
+      const glowRadius = p.r * (5 + high * 10);
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
+      glow.addColorStop(0, p.c + "88");
+      glow.addColorStop(0.2, p.c + "44");
+      glow.addColorStop(0.5, p.c + "22");
+      glow.addColorStop(1, "transparent");
+
+      ctx.beginPath();
+      ctx.fillStyle = glow;
+      ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // núcleo brillante
+      ctx.globalAlpha = Math.min(0.6, p.a * 1.5);
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = p.c;
+
+      ctx.beginPath();
+      ctx.fillStyle = "#fff";
+      ctx.arc(p.x, p.y, p.r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // capa media del color
+      ctx.beginPath();
+      ctx.fillStyle = p.c;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = "source-over";
+
+    requestAnimationFrame(step);
+  }
+
+  step();
+</script>
